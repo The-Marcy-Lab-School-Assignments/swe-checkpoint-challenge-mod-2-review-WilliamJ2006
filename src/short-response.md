@@ -15,12 +15,12 @@ For example, a `Notification` and an `EmailNotification` have an inheritance rel
 
 ### Response 1
 
-1. Your response...
-2. Your response...
-3. Your response...
-4. Your response...
-5. Your response...
-6. Your response...
+1. Composition because a `House` has a `Room`.
+2. Inheritance because a `Bicycle` is a `Vehicle`.
+3. Composition because a `School` has a `Teacher`.
+4. Inheritance because a `Penguin` is a `Bird`.
+5. Composition because a `OrderItem` class doesn't exist without an `Order`.
+6. . Inheritance because a `CheckingAccount` is a `BankAccount`.
 
 ---
 
@@ -34,9 +34,9 @@ b) In the `Library` class from Problem 2, the `books` and `checkedOut` arrays ar
 
 ### Response 2
 
-a) Your response...
+a) To prevent access to the value or memory address to stop modifications from being made to properties outside of the class itself. Also prevents invalids from changed properties.
 
-b) Your response...
+b) If `books` and `checkedOut` were public, they could be modified outside the class, leading to them being assigned as something other then an array, which would break certain methods because they use array methods. `name` is public because no changes to its data type would break the methods.
 
 ---
 
@@ -54,38 +54,74 @@ class BankAccount {
 
   deposit(amount) {
     this.balance += amount;
-    this.transactions.push({ type: 'deposit', amount });
+    this.transactions.push({ type: "deposit", amount });
   }
 
   withdraw(amount) {
     this.balance -= amount;
-    this.transactions.push({ type: 'withdrawal', amount });
+    this.transactions.push({ type: "withdrawal", amount });
   }
 }
 
 // Example usage that demonstrates the problem:
 const account = new BankAccount("Alice", 1000);
-account.balance = 1000000;  // Uh oh! Anyone can modify the balance directly
-account.transactions = [];   // Uh oh! Transaction history can be erased
+account.balance = 1000000; // Uh oh! Anyone can modify the balance directly
+account.transactions = []; // Uh oh! Transaction history can be erased
 ```
 
 a) Identify which properties should be made private and explain why.
 
 b) Rewrite the `BankAccount` class with proper encapsulation. Include:
-   - Private properties where appropriate
-   - Getter methods to access private data
-   - Any necessary modifications to existing methods
+
+- Private properties where appropriate
+- Getter methods to access private data
+- Any necessary modifications to existing methods
 
 c) Explain why the `withdraw` method in the original code has a logic flaw, and fix it in your rewritten class.
 
 ### Response 3
 
-a) Your response...
+a) `balance` and `transactions` should be private because one is an array that would break the methods if reassigned to a different data type and the other is an integer which would lead to unexpected results in the method if data type was reassigned.
 
 b) Your rewritten class...
 
 ```js
 // Write your fixed BankAccount class here
+class BankAccount {
+  #balance;
+
+  #transactions;
+
+  constructor(ownerName, initialBalance) {
+    this.ownerName = ownerName;
+    this.#balance = initialBalance;
+    this.#transactions = [];
+  }
+
+  get balance() {
+    return this.#balance;
+  }
+
+  get transactions() {
+    return this.#transactions;
+  }
+
+  deposit(amount) {
+    if (amount <= 0) {
+      return `Nothing to deposit!`;
+    }
+    this.#balance += amount;
+    this.#transactions.push({ type: "deposit", amount });
+  }
+
+  withdraw(amount) {
+    if (amount > this.#balance) {
+      return `Not enough funds to withdraw!`;
+    }
+    this.#balance -= amount;
+    this.#transactions.push({ type: "withdrawal", amount });
+  }
+}
 ```
 
-c) Your response...
+c) `withdraw` method doesn't check if there's enough `balance` to withdraw, can lead to a negative `balance`.
